@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Weekly Meal Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    select {
+      padding: 8px;
+      font-size: 16px;
+    }
+    button {
+      padding: 8px 12px;
+      margin-top: 10px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Family Meal Planner</h1>
+
+<select id="daySelect"></select>
+
+<div class="card">
+  <h3>Meals</h3>
+  <p id="meals"></p>
+</div>
+
+<div class="card">
+  <h3>Items to Buy</h3>
+  <p id="groceries"></p>
+</div>
+
+<button onclick="enableNotifications()">Enable Reminder Notifications</button>
+
+<script>
+const mealPlan = {
+  Monday: {
+    meals: "Poha | Lauki Dal + Phulka | Jeera Rice + Moong Dal",
+    groceries: ["Lauki", "Moong Dal", "Bhindi"]
+  },
+  Tuesday: {
+    meals: "Besan Chilla | Light Moong Dal | Daliya Khichdi",
+    groceries: ["Besan", "Daliya", "Fruits for fast"]
+  },
+  Wednesday: {
+    meals: "Paratha | Mix Veg + Dal | Paneer Bhurji",
+    groceries: ["Paneer", "Carrot", "Beans"]
+  },
+  Thursday: {
+    meals: "Upma | Kadhi Rice | Thepla + Aloo",
+    groceries: ["Besan", "Methi", "Curd"]
+  },
+  Friday: {
+    meals: "Oats | Chole Rice | Tinda + Dal",
+    groceries: ["Chole", "Tinda"]
+  },
+  Saturday: {
+    meals: "Idli | Veg Pulao | Palak Paneer",
+    groceries: ["Idli Batter", "Palak", "Paneer"]
+  },
+  Sunday: {
+    meals: "Paratha | Dal Makhani | Khichdi",
+    groceries: ["Rajma", "Moong Dal"]
+  }
+};
+
+const daySelect = document.getElementById("daySelect");
+const meals = document.getElementById("meals");
+const groceries = document.getElementById("groceries");
+
+Object.keys(mealPlan).forEach(day => {
+  let option = document.createElement("option");
+  option.value = day;
+  option.text = day;
+  daySelect.appendChild(option);
+});
+
+function updateContent() {
+  const selectedDay = daySelect.value;
+  meals.innerText = mealPlan[selectedDay].meals;
+  groceries.innerText = mealPlan[selectedDay].groceries.join(", ");
+}
+
+daySelect.addEventListener("change", updateContent);
+updateContent();
+
+function enableNotifications() {
+  if (Notification.permission !== "granted") {
+    Notification.requestPermission();
+  }
+}
+
+function checkReminder() {
+  const today = new Date();
+  const tomorrow = new Date();
+  tomorrow.setDate(today.getDate() + 1);
+  const dayName = tomorrow.toLocaleString('en-US', { weekday: 'long' });
+
+  if (mealPlan[dayName] && Notification.permission === "granted") {
+    new Notification("Reminder: Buy items for " + dayName, {
+      body: mealPlan[dayName].groceries.join(", ")
+    });
+  }
+}
+
+setTimeout(checkReminder, 3000); // triggers when page opens
+</script>
+
+</body>
+</html>
